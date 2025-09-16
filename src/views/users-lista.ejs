@@ -1,0 +1,153 @@
+<%- include('header'); %>
+
+<form action="/users/lista" method="GET" class="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+
+        <!-- Barra de Busca -->
+    <div class="relative sm:col-span-2">
+        <input 
+            type="text" 
+            name="search"
+            placeholder="Search users..." 
+            class="w-full rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-gray-200" 
+            value="<%= filtrosAtuais.search || '' %>"
+        />
+        <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 text-gray-500"><path fill-rule="evenodd" d="M10.5 3.75a6.75 6.75 0 1 1 0 13.5 6.75 6.75 0 0 1 0-13.5Zm0 1.5a5.25 5.25 0 1 0 0 10.5 5.25 5.25 0 0 0 0-10.5Zm8.03 13.28a.75.75 0 1 1-1.06 1.06l-3.25-3.25a.75.75 0 0 1 1.06-1.06l3.25 3.25Z" clip-rule="evenodd"/></svg>
+        </div>
+    </div>
+
+    <select name="role" class="rounded-2xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-gray-200">
+        <option value="">All Roles</option>
+        <option value="ADMIN" <%= filtrosAtuais.role === 'ADMIN' ? 'selected' : '' %>>Admin</option>
+        <option value="MANAGER" <%= filtrosAtuais.role === 'MANAGER' ? 'selected' : '' %>>Manager</option>
+        <option value="EDITOR" <%= filtrosAtuais.role === 'EDITOR' ? 'selected' : '' %>>Editor</option>
+        <option value="VIEWER" <%= filtrosAtuais.role === 'VIEWER' ? 'selected' : '' %>>Viewer</option>
+    </select>
+
+    <select name="status" class="rounded-2xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-gray-200">
+        <option value="">Any Status</option>
+        <option value="ACTIVE" <%= filtrosAtuais.status === 'ACTIVE' ? 'selected' : '' %>>Active</option>
+        <option value="INACTIVE" <%= filtrosAtuais.status === 'INACTIVE' ? 'selected' : '' %>>Inactive</option>
+        <option value="DELETED" <%= filtrosAtuais.status === 'DELETED' ? 'selected' : '' %>>Deleted</option>
+    </select>
+    
+    <!-- Botao para submeter o formulario de fultros -->
+    <button type="submit" class="w-full rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200">
+        Apply Filters
+    </button>
+
+</form>
+
+      <!-- Users Table -->
+      <section class="bg-white border rounded-2xl shadow-sm">
+        <div class="overflow-x-auto rounded-2xl">
+          <table class="min-w-full text-left align-middle">
+            <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+              <tr>
+                <th class="px-4 py-3">User</th>
+                <th class="px-4 py-3">Email</th>
+                <th class="px-4 py-3">Role</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Created</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              
+              <% usuarios.forEach(user => { %>
+
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      <span class="inline-flex size-9 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold">VM</span>
+                      <div>
+                        <div class="font-medium"><%= user.name %></div>
+                        <div class="text-xs text-gray-500">@vinimach</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">vinicius@example.com</td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium">Admin</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium
+                    <% if (user.status == 'ACTIVE') { %>
+                      bg-green-100
+                    <% } else if (user.status == 'INACTIVE') { %>
+                      bg-gray-100
+                    <% } else { %>
+                      bg-orange-100
+                    <% } %>
+                    ">
+                      <%= user.status %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-gray-600">2025-07-04</td>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center justify-end gap-2">
+                      <a href="/users/editar/<%= user.id %>" class="rounded-xl border px-3 py-1.5 text-sm hover:bg-gray-50">Edit</a>
+                      <form action="/users/deletar/<%= user.id %>" method="POST" style="display:inline;">
+                        <button type="submit" class="rounded-xl bg-red-50 px-3 py-1.5 text-sm text-red-700 hover:bg-red-100">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+
+              <% }) %>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <% if (paginacao.totalDePaginas > 0) { %>
+    <div class="flex items-center justify-between px-4 py-3 border-t bg-gray-50">
+        
+        <%# Informação "Showing X-Y of Z" %>
+        <% 
+            const itemInicial = (paginacao.paginaAtual - 1) * paginacao.itensPorPagina + 1;
+            const itemFinal = Math.min(itemInicial + paginacao.itensPorPagina - 1, paginacao.totalDeItens);
+        %>
+        <p class="text-sm text-gray-600">
+            Showing <span class="font-medium"><%= itemInicial %>–<%= itemFinal %></span> 
+            of <span class="font-medium"><%= paginacao.totalDeItens %></span> users
+        </p>
+
+        <%# Links de Navegação %>
+        <% if (paginacao.totalDePaginas > 1) { %>
+            <nav class="inline-flex items-center gap-1">
+                <%# Botão "Previous" %>
+                <a 
+                    href="?page=<%= paginacao.paginaAtual - 1 %>&search=<%= filtrosAtuais.search || '' %>&role=<%= filtrosAtuais.role || '' %>&status=<%= filtrosAtuais.status || '' %>"
+                    class="rounded-xl border px-3 py-1.5 text-sm <%= paginacao.paginaAtual <= 1 ? 'pointer-events-none bg-gray-100 text-gray-400' : 'hover:bg-gray-100' %>"
+                >
+                    Previous
+                </a>
+
+                <%# Links das Páginas (ex: 1, 2, 3) %>
+                <% for (let i = 1; i <= paginacao.totalDePaginas; i++) { %>
+                    <a 
+                        href="?page=<%= i %>&search=<%= filtrosAtuais.search || '' %>&role=<%= filtrosAtuais.role || '' %>&status=<%= filtrosAtuais.status || '' %>"
+                        class="rounded-xl border px-3 py-1.5 text-sm <%= i === paginacao.paginaAtual ? 'bg-black text-white' : 'hover:bg-gray-100' %>"
+                    >
+                        <%= i %>
+                    </a>
+                <% } %>
+                
+                <%# Botão "Next" %>
+                <a 
+                    href="?page=<%= paginacao.paginaAtual + 1 %>&search=<%= filtrosAtuais.search || '' %>&role=<%= filtrosAtuais.role || '' %>&status=<%= filtrosAtuais.status || '' %>"
+                    class="rounded-xl border px-3 py-1.5 text-sm <%= paginacao.paginaAtual >= paginacao.totalDePaginas ? 'pointer-events-none bg-gray-100 text-gray-400' : 'hover:bg-gray-100' %>"
+                >
+                    Next
+                </a>
+            </nav>
+        <% } %>
+    </div>
+<% } %>
+
+      </section>
+
+      
+<%- include('footer'); %>

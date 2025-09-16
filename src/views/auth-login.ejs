@@ -1,0 +1,29 @@
+<%- include('header'); %>
+
+      <section class="mt-8">
+        <div class="grid gap-4 md:grid-cols-3">
+          <div class="md:col-span-2 bg-white border rounded-2xl p-5 shadow-sm">
+            <h2 class="text-lg font-semibold mb-4">LOGIN</h2>
+            <form class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Email</label>
+                <input type="email" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" placeholder="jane@example.com" />
+              </div>
+
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Password</label>
+                <input type="password" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" placeholder="••••••••" />
+              </div>
+              
+
+              <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-2">
+                <button type="reset" class="rounded-xl border px-4 py-2 text-sm hover:bg-gray-50">Cancel</button>
+                <button type="button" class="rounded-xl bg-black text-white px-4 py-2 text-sm">Login</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+<%- include('footer'); %>
